@@ -63,7 +63,7 @@ Víc v dokumentu o [cenách](vypocty/ceny.md).
 | **Azimut**             | Světová strana, na kterou panely míří. 0° je sever, 90° východ, 180° jih, 270° západ.                                                                                      |
 | **Pole**               | Skupina panelů se stejným sklonem a azimutem. Lokalita jich může mít víc, například na dvou stranách střechy.                                                              |
 
-Dokument o [predikci výroby](vypocty/fve-vyroba.md) zatím není napsaný.
+Jak se výroba počítá, popisuje [predikce výroby](vypocty/fve-vyroba.md).
 
 ## Spotřeba
 
