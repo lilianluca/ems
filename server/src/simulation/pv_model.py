@@ -1,10 +1,28 @@
 import pandas as pd
 import pvlib
 
-# PVWatts standard coefficients (pvlib default values)
+# PVWatts coefficients. pvlib has no default for the temperature coefficient;
+# -0.004 sits in the range it suggests for crystalline silicon modules.
 GAMMA_PDC = -0.004  # temperature coefficient of power [1/°C]
 ETA_INV_NOM = 0.96  # nominal efficiency of the inverter (pvlib default)
 DC_LOSSES = 0.10  # DC-side losses: cables, soiling, mismatch (without inverter!)
+
+RADIATION_COLUMNS = ["ghi", "dni", "dhi"]
+
+
+def label_radiation_by_step_start(weather: pd.DataFrame, step: pd.Timedelta) -> pd.DataFrame:
+    """Move each radiation value to the step it is the mean of.
+
+    Open-Meteo labels a radiation mean with the end of the period it averages:
+    12:15 is the mean of 12:00 to 12:15. Everything else in the system labels a
+    step with its start, so the value belongs to the 12:00 step. Temperature is
+    a reading at the instant itself and stays where it is. A step whose mean
+    lies past the end of the weather is left without radiation.
+    """
+    moved = weather[RADIATION_COLUMNS].shift(freq=-step).reindex(weather.index)
+    aligned = weather.copy()
+    aligned[RADIATION_COLUMNS] = moved
+    return aligned
 
 
 def simulate_pv_generation(
@@ -15,13 +33,23 @@ def simulate_pv_generation(
     inverter_power_kw: float,
     tilt_degrees: float,
     azimuth_degrees: float,
+    step: pd.Timedelta,
 ) -> pd.Series:
-    """Simulate PV DC power output using the PVWatts model."""
+    """Simulate PV AC power output using the PVWatts model.
+
+    `weather` is indexed by step start, with the radiation of each row being
+    the mean over that step (see `label_radiation_by_step_start`).
+    """
     times = weather.index
 
-    solar_position = pvlib.solarposition.get_solarposition(times, latitude, longitude)
+    # The sun at the middle of the step stands for the whole step, the moment
+    # the radiation mean is centred on.
+    middle = times + step / 2
+    solar_position = pvlib.solarposition.get_solarposition(middle, latitude, longitude)
+    solar_position.index = times
 
-    dni_extra = pvlib.irradiance.get_extra_radiation(times)
+    dni_extra = pvlib.irradiance.get_extra_radiation(middle)
+    dni_extra.index = times
 
     total_irradiance = pvlib.irradiance.get_total_irradiance(
         surface_tilt=tilt_degrees,
