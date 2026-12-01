@@ -77,3 +77,15 @@ export function formatMoney(value: number, locale: string): string {
     maximumFractionDigits: decimals,
   }).format(value);
 }
+
+/**
+ * Money to the haléř, whatever its size. For figures read side by side, like a
+ * saving next to the two costs it is the difference of, where rounding only one
+ * of them would make the arithmetic not add up.
+ */
+export function formatMoneyExact(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
