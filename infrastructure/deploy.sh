@@ -37,7 +37,19 @@ echo "==> Removing unused releases"
 remove_old_releases
 
 echo "==> Pulling images for tag ${IMAGE_TAG}"
-compose pull --quiet
+# A pull whose connection stalls can wait forever without failing. Each attempt
+# gets a time limit, and a second attempt resumes from the layers already
+# downloaded. Progress is printed so a slow pull is told apart from a stuck one.
+pull_images() {
+    for attempt in 1 2; do
+        if timeout 10m docker compose -f compose.prod.yaml pull < /dev/null; then
+            return 0
+        fi
+        echo "Pull attempt ${attempt} failed or timed out" >&2
+    done
+    return 1
+}
+pull_images
 
 echo "==> Bringing the database up to date"
 # `compose run` below would reuse a running database container as it is. A change
