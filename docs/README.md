@@ -23,7 +23,7 @@ systémem.
 | Dokument                                              | Na co odpovídá                                                    |
 | ----------------------------------------------------- | ----------------------------------------------------------------- |
 | [Ceny elektřiny](vypocty/ceny.md)                     | Kolik stojí kilowatthodina ze sítě a kolik se dostane za dodanou? |
-| [Predikce výroby fotovoltaiky](vypocty/fve-vyroba.md) | Kolik fotovoltaika vyrobí? _(zatím nenapsáno)_                    |
+| [Predikce výroby fotovoltaiky](vypocty/fve-vyroba.md) | Kolik fotovoltaika vyrobí?                                        |
 | [Predikce spotřeby](vypocty/spotreba.md)              | Kolik domácnost spotřebuje?                                       |
 | [Osvětlení](vypocty/osvetleni.md)                     | Kolik domácnost prosvítí v zimě a kolik v létě?                   |
 | [Tepelné čerpadlo](vypocty/tepelne-cerpadlo.md)       | Kolik elektřiny spotřebuje vytápění při dané venkovní teplotě?    |
@@ -57,7 +57,7 @@ Pracovní podklady. Nejsou součástí popisu systému a nemusí být aktuální
 
 ## Co v dokumentaci ještě chybí
 
-- **Dva výpočty** označené výše jako nenapsané.
+- **Plán optimalizací**, výše označený jako nenapsaný.
 - **Rozhodnutí** – proč je systém postavený tak, jak je.
 - **Omezení** – všechna zjednodušení na jednom místě. Zatím je má každý výpočet
   na svém konci.

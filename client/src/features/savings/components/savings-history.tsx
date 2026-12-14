@@ -20,7 +20,7 @@ import {
   shiftMonth,
   stepsInPragueDay,
 } from '@/lib/datetime';
-import { formatMoney, formatWithUnit } from '@/lib/units';
+import { formatMoney, formatMoneyExact, formatWithUnit } from '@/lib/units';
 
 import { type DailySavings, useMonthSavings, useTotalSavings } from '../api';
 
@@ -115,6 +115,10 @@ export function SavingsHistory({ siteId }: SavingsHistoryProps) {
   }).format(Date.UTC(month.year, month.month - 1, 15));
   const money = (value: number) =>
     `${formatMoney(value, i18n.language)} ${t('optimization.unit_money')}`;
+  // The tooltip shows the saving next to the two costs it comes from, so all of
+  // them keep both decimals and the difference can be checked by eye.
+  const exactMoney = (value: number) =>
+    `${formatMoneyExact(value, i18n.language)} ${t('optimization.unit_money')}`;
 
   return (
     <Card>
@@ -313,7 +317,7 @@ export function SavingsHistory({ siteId }: SavingsHistoryProps) {
                               <div key={label} className="flex items-center justify-between gap-4">
                                 <span className="text-muted-foreground">{label}</span>
                                 <span className="font-mono font-medium text-foreground tabular-nums">
-                                  {money(value)}
+                                  {exactMoney(value)}
                                 </span>
                               </div>
                             ))}

@@ -2,13 +2,13 @@ import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core.timerange import STEP_HOURS, default_market_window
+from src.core.timerange import STEP, STEP_HOURS, default_market_window
 from src.core.timeseries import upsert
 from src.devices.exceptions import DeviceNotFoundError
 from src.devices.repository import DeviceRepository
 from src.forecasts.models import PVGenerationForecast
 from src.simulation.exceptions import NoWeatherDataError
-from src.simulation.pv_model import simulate_pv_generation
+from src.simulation.pv_model import label_radiation_by_step_start, simulate_pv_generation
 from src.simulation.schemas import PVGenerationPoint, PVSimulationResult
 from src.sites.exceptions import SiteNotFoundError
 from src.sites.repository import SiteRepository
@@ -43,6 +43,7 @@ class SimulationService:
             inverter_power_kw=device.inverter_power_kw,
             tilt_degrees=device.tilt_degrees,
             azimuth_degrees=device.azimuth_degrees,
+            step=pd.Timedelta(STEP),
         )
 
         await self._store_generation(device_id, site.id, power_kw)
@@ -69,6 +70,9 @@ class SimulationService:
         The window is the one the dashboard and the optimiser already use, so the
         forecast covers exactly what reads it, and each run stops recomputing
         weeks of past forecasts nobody looks at.
+
+        One step past the window is read as well, because its radiation is
+        the mean over the window's last step.
         """
         start, end = default_market_window()
         result = await self.db.execute(
@@ -83,7 +87,7 @@ class SimulationService:
             .where(
                 WeatherForecast.site_id == site_id,
                 WeatherForecast.time >= start,
-                WeatherForecast.time < end,
+                WeatherForecast.time <= end,
             )
             .order_by(WeatherForecast.time)
         )
@@ -95,7 +99,8 @@ class SimulationService:
         # pvlib expects a datetime index
         df = pd.DataFrame(rows)
         df["time"] = pd.to_datetime(df["time"], utc=True)
-        return df.set_index("time")
+        weather = label_radiation_by_step_start(df.set_index("time"), pd.Timedelta(STEP))
+        return weather[weather.index < end]
 
     async def _store_generation(self, device_id: int, site_id: int, power_kw: pd.Series) -> None:
         rows = [
