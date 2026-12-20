@@ -4,7 +4,11 @@ import pandas as pd
 import pvlib
 import pytest
 
-from src.simulation.pv_model import label_radiation_by_step_start, simulate_pv_generation
+from src.simulation.pv_model import (
+    aged_power_kwp,
+    label_radiation_by_step_start,
+    simulate_pv_generation,
+)
 
 PRAGUE = (50.0755, 14.4378)
 STEP = pd.Timedelta(minutes=15)
@@ -70,6 +74,36 @@ def test_clear_day(date: str, temp_c: float, kwh: float, peak_kw: float) -> None
     generation = _generation(_open_meteo_day(date, temp_c))
     assert generation.sum() * STEP.total_seconds() / 3600 == pytest.approx(kwh, abs=0.05)
     assert generation.max() == pytest.approx(peak_kw, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    ("years", "kwp", "kwh"),
+    [(0, 10.0, 61.2), (1, 9.95, 60.9), (5, 9.75, 59.7), (10, 9.5, 58.1), (25, 8.75, 53.5)],
+)
+def test_ageing_panels(years: int, kwp: float, kwh: float) -> None:
+    """The documentation's ageing table: 21 June, clear sky, 0.5 % a year."""
+    aged = aged_power_kwp(10.0, years)
+    aligned = label_radiation_by_step_start(_open_meteo_day("2026-06-21", 25.0), STEP).iloc[:-1]
+    array = ARRAY | {"installed_power_kwp": aged}
+    generation = simulate_pv_generation(aligned, *PRAGUE, **array, azimuth_degrees=180.0, step=STEP)
+
+    assert aged == pytest.approx(kwp)
+    assert generation.sum() * STEP.total_seconds() / 3600 == pytest.approx(kwh, abs=0.05)
+
+
+def test_a_clipping_inverter_hides_part_of_the_ageing() -> None:
+    """With a 6 kW inverter ten years cost 2.4 % on 21 June instead of 5 %."""
+    aligned = label_radiation_by_step_start(_open_meteo_day("2026-06-21", 25.0), STEP).iloc[:-1]
+
+    def day_kwh(kwp: float) -> float:
+        array = ARRAY | {"installed_power_kwp": kwp, "inverter_power_kw": 6.0}
+        generation = simulate_pv_generation(
+            aligned, *PRAGUE, **array, azimuth_degrees=180.0, step=STEP
+        )
+        return generation.sum() * STEP.total_seconds() / 3600
+
+    assert day_kwh(10.0) == pytest.approx(56.35, abs=0.01)
+    assert day_kwh(aged_power_kwp(10.0, 10)) == pytest.approx(54.98, abs=0.01)
 
 
 def test_nothing_at_night() -> None:

@@ -71,9 +71,11 @@ spotových cen od 10. 7. 2026**, takže všechno níž jde udělat bez jediného
       stav nabití baterie. Horizont **2 dny** místo týdne, protože předpověď
       počasí a ceny máme jen na dnešek a zítřek. Společně s bodem „vytápění domu
       předem“.
-- [ ] Baterie - stárnutí (stárnutí soláru) – upřesněno: obojí, **stárnutí
+- [x] Baterie - stárnutí (stárnutí soláru) – upřesněno: obojí, **stárnutí
       panelů** (úbytek výkonu podle stáří pole) i **stárnutí baterie časem**
-      (k dnešnímu stárnutí z cyklů).
+      (k dnešnímu stárnutí z cyklů). Viz
+      [fve-vyroba.md](../vypocty/fve-vyroba.md#stárnutí-panelů) a
+      [zdravi-baterie.md](../vypocty/zdravi-baterie.md#stárnutí-časem).
 - [x] Bojler s tepelným čerpadlem: odebrat teplotu z domu (malé číslo) – viz
       [ohrev-vody.md](../vypocty/ohrev-vody.md), krok 5.
 - [ ] Ztráty přeměny energie (FVE) – upřesněno: v modelu už jsou (ztráty na

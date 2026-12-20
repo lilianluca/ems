@@ -12,12 +12,13 @@ skládá je za sebe.
 
 Parametry fotovoltaiky, zadávají se na stránce **Zařízení**:
 
-| Parametr       | Jednotka | Význam                                               |
-| -------------- | -------- | ---------------------------------------------------- |
-| Výkon panelů   | kWp      | špičkový výkon všech panelů pole podle projektu      |
-| Výkon střídače | kW       | kolik střídač nejvýš dodá do domu                    |
-| Sklon          | °        | 0° vodorovně, 90° svisle                             |
-| Azimut         | °        | kam panely míří: 90° východ, 180° jih, 270° západ    |
+| Parametr           | Jednotka | Význam                                                        |
+| ------------------ | -------- | ------------------------------------------------------------- |
+| Výkon panelů       | kWp      | špičkový výkon všech panelů pole, když byly nové              |
+| Výkon střídače     | kW       | kolik střídač nejvýš dodá do domu                             |
+| Sklon              | °        | 0° vodorovně, 90° svisle                                      |
+| Azimut             | °        | kam panely míří: 90° východ, 180° jih, 270° západ             |
+| Uvedeno do provozu | datum    | odkdy panely stárnou, viz [Stárnutí panelů](#stárnutí-panelů) |
 
 Lokalita může mít víc polí, třeba jedno na jižní a jedno na západní střeše.
 Každé se počítá zvlášť a výroba lokality je jejich součet.
@@ -116,6 +117,9 @@ Teplotní koeficient $\gamma = -0{,}004$ za °C je náš výběr z rozsahu −0,
 −0,005, který uvádí dokumentace pvlib pro běžné panely. Výkon panelů v kWp je
 změřený právě při 1 000 W/m² a 25 °C.
 
+$P_\text{panely}$ je výkon panelů snížený o stárnutí, viz
+[Stárnutí panelů](#stárnutí-panelů).
+
 ### 5. Ztráty
 
 Od stejnosměrného výkonu se odečte **10 %** za kabely, znečištění panelů a
@@ -183,6 +187,69 @@ obloha je horní mez: skutečné dny mají mraky a v prosinci jsou jasné dny
 vzácné. Když se záření sníží na 30 %, jako při souvislé oblačnosti, vyrobí pole
 21. června 19,6 kWh.
 
+Panely v příkladu jsou nové. Co s výrobou udělá jejich věk, ukazuje další
+oddíl.
+
+## Stárnutí panelů
+
+Panely s věkem ztrácejí výkon. Jordan a Kurtz shromáždili téměř 2 000 měření
+poklesu z literatury a medián vyšel **0,5 % za rok** [[6]](#zdroje). Pozdější
+studie flotil elektráren od NREL rozlišuje podnebí: v chladnějším je medián
+0,48 % za rok, v teplejším 0,88 % [[7]](#zdroje). Česko patří k chladnějším,
+proto model počítá s 0,5 % za rok.
+
+### Výpočet
+
+Nejdřív se zjistí, jak jsou panely staré:
+
+$$
+\text{stáří} = \frac{\text{dnes} - \text{uvedeno do provozu}}{365\ \text{dní}}
+$$
+
+Rok má v celém systému 365 dní, stejně jako u [zdraví baterie](zdravi-baterie.md).
+Přestupné roky se zanedbávají, za deset let to dělá chybu 2,5 dne.
+
+Výkon panelů pak klesá rovnoměrně:
+
+$$
+P_\text{panely} = P_\text{štítek} \times (1 - 0{,}005 \times \text{stáří})
+$$
+
+$P_\text{štítek}$ je výkon panelů zadaný u pole, tedy výkon nových panelů.
+Zestárnutý výkon vstupuje do [kroku 4](#4-stejnosměrný-výkon-panelů) místo něj.
+Zbytek výpočtu se nemění.
+
+Stárne jen výkon panelů. Výkon střídače zůstává stejný, takže střídač, který
+dřív ořezával, ořezává méně a část poklesu skryje.
+
+Stáří se počítá k dnešku a platí pro celou predikci. Za dva dny se výkon změní
+o 0,003 %, rozlišovat to po čtvrthodinách nemá smysl.
+
+Datum uvedení do provozu nesmí být v budoucnosti. U polí založených před touto
+změnou se doplní den, kdy bylo pole v systému založeno. Skutečné datum je
+potřeba opravit na stránce **Zařízení**.
+
+### Příklad stárnutí
+
+Pole z lokality 2 (10 kWp, střídač 8 kW), jasný den 21. června jako výše:
+
+| Stáří   | Výkon panelů | Výroba   | Pokles proti novým |
+| ------: | -----------: | -------: | -----------------: |
+| nové    |    10,00 kWp | 61,2 kWh |                  – |
+| 1 rok   |     9,95 kWp | 60,9 kWh |              0,5 % |
+| 5 let   |     9,75 kWp | 59,7 kWh |              2,5 % |
+| 10 let  |     9,50 kWp | 58,1 kWh |              5,0 % |
+| 20 let  |     9,00 kWp | 55,1 kWh |             10,0 % |
+| 25 let  |     8,75 kWp | 53,5 kWh |             12,5 % |
+
+Výroba klesá stejně jako výkon panelů, protože střídač 8 kW tu neořezává.
+
+Se střídačem 6 kW by stejné pole 21. června ořezávalo. Nové by vyrobilo
+56,35 kWh, po deseti letech 54,98 kWh, tedy jen o 2,4 % méně. V poledne
+panely i po deseti letech dodají víc, než střídač pustí dál, takže pokles je
+vidět jen ráno a večer. V prosinci, kdy střídač skoro neořezává, je pokles
+4,6 %.
+
 ## Kdy se počítá
 
 | Co                    | Kdy                                                        |
@@ -222,6 +289,9 @@ polohy slunce na střed.
 | Výpočet výroby           | `simulate_pv_generation` v [simulation/pv_model.py](../../server/src/simulation/pv_model.py)                    |
 | Koeficienty a ztráty     | `GAMMA_PDC`, `ETA_INV_NOM`, `DC_LOSSES` tamtéž                                                                  |
 | Posun záření             | `label_radiation_by_step_start` tamtéž                                                                          |
+| Stárnutí panelů          | `aged_power_kwp` a `DEGRADATION_PER_YEAR` tamtéž                                                                |
+| Stáří zařízení           | `years_in_service` v [devices/age.py](../../server/src/devices/age.py)                                          |
+| Datum uvedení do provozu | `commissioned_on` u `PVDevice` v [devices/models.py](../../server/src/devices/models.py)                        |
 | Načtení počasí a uložení | `SimulationService.simulate_pv_device` v [simulation/service.py](../../server/src/simulation/service.py)        |
 | Pravidelný výpočet       | `forecast_pv_generation_task` v [simulation/tasks.py](../../server/src/simulation/tasks.py)                     |
 | Okamžitý přepočet        | `ForecastRefreshService` v [forecasts/refresh.py](../../server/src/forecasts/refresh.py)                        |
@@ -237,8 +307,10 @@ posun záření a příklady z tohoto dokumentu.
   oblačnost. Výpočet sám o počasí nic neví, jen přepočítává předpověď.
 - **Rychlost větru je stálá, 1 m/s.** Vítr panely chladí. Za větrného dne jsou
   panely chladnější a vyrábějí víc, než model počítá.
-- **Stínění, sníh ani stárnutí panelů se nepočítají.** Panely ztrácejí výkon
-  přibližně o desetiny procenta ročně.
+- **Stínění ani sníh se nepočítají.**
+- **Stárnutí je stejné pro všechny panely a rovnoměrné.** Skutečné tempo se
+  liší podle výrobce a technologie. Nové panely navíc často ztratí víc hned v
+  prvním roce a model to nerozlišuje.
 - **Ztráty 10 % jsou odhad** a jsou stejné pro všechny instalace.
 - **Odrazivost země je stálá, 0,25.** Sníh odráží mnohem víc.
 - **Vzduch je teplota 2 m nad zemí**, ne teplota u střechy.
@@ -260,3 +332,9 @@ posun záření a příklady z tohoto dokumentu.
 5. DOBOS, A. P. [PVWatts Version 5 Manual](https://doi.org/10.2172/1158421).
    NREL, Technical Report NREL/TP-6A20-62641, 2014. Model výkonu, křivka
    účinnosti střídače a výchozí ztráty.
+6. JORDAN, D. C.; KURTZ, S. R. [Photovoltaic Degradation Rates – An Analytical Review](https://www.nrel.gov/docs/fy13osti/56690.pdf).
+   Progress in Photovoltaics, 21(1), 12–29, 2013. Medián poklesu téměř
+   2 000 měření je 0,5 % za rok.
+7. JORDAN, D. C. et al. [Photovoltaic fleet degradation insights](https://www.nrel.gov/docs/fy22osti/81314.pdf).
+   NREL, 2022. Medián poklesu 0,48 % za rok v chladnějším podnebí a 0,88 % v
+   teplejším.

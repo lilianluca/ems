@@ -68,6 +68,8 @@ export const en = {
     tilt_invalid: 'Tilt must be between 0 and 90°.',
     azimuth_invalid: 'Azimuth must be between 0 and 360°.',
     cycle_life_invalid: 'Enter a positive whole number.',
+    date_invalid: 'Enter a valid date.',
+    commissioned_in_future: 'The date cannot be in the future.',
     percent_invalid: 'Enter a percentage.',
     appliance_name_required: 'Appliance name is required.',
     power_not_negative: 'Enter a non-negative number.',
@@ -299,6 +301,11 @@ export const en = {
     cycle_life: 'Cycle life',
     cycles_unit: 'cycles',
     usable_range: 'Usable range',
+    commissioned_on: 'In service since',
+    hint_commissioned_on_pv:
+      'Panels lose about 0.5 % of their power a year. The generation forecast uses the power they have today.',
+    hint_commissioned_on_battery:
+      'A battery ages even unused, by about 1.5 % of its capacity a year. Battery health adds this to the wear from cycling.',
 
     hint_kwp: 'Peak panel power in kWp, from the installation documents.',
     hint_inverter: 'Usually somewhat lower than the panel power.',
@@ -375,7 +382,6 @@ export const en = {
     health: 'Battery health',
     cycles: 'Full cycles',
     outlook: 'Until 80 % health',
-    outlook_over: 'more than {{years}}',
     outlook_hint: 'at the pace of the last year',
   },
 

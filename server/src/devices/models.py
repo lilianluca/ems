@@ -1,8 +1,9 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     Enum,
     Float,
@@ -58,6 +59,9 @@ class PVDevice(Device):
     inverter_power_kw: Mapped[float] = mapped_column(Float, nullable=False)
     tilt_degrees: Mapped[float] = mapped_column(Float, nullable=False)
     azimuth_degrees: Mapped[float] = mapped_column(Float, nullable=False)
+    # The day the panels went into service, from which their power fades; see
+    # `aged_power_kwp`. `installed_power_kwp` is what they delivered new.
+    commissioned_on: Mapped[date] = mapped_column(Date, nullable=False)
 
     __mapper_args__ = {  # noqa: RUF012
         "polymorphic_identity": DeviceType.PV,
@@ -94,6 +98,9 @@ class BatteryDevice(Device):
     cycle_life: Mapped[int] = mapped_column(
         Integer, nullable=False, default=6000, server_default="6000"
     )
+    # The day the battery went into service. It ages with time as well as use,
+    # and its time began here, not when the system first heard of it.
+    commissioned_on: Mapped[date] = mapped_column(Date, nullable=False)
 
     __mapper_args__ = {  # noqa: RUF012
         "polymorphic_identity": DeviceType.BATTERY,

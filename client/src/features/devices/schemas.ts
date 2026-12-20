@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
+import { pragueDayKey } from '@/lib/datetime';
 import { vk } from '@/lib/i18n/keys';
+
+// `YYYY-MM-DD`, as a date input gives it and the API takes it. Compared as
+// strings, which order the same way as the dates they spell.
+const commissionedOnSchema = z.iso
+  .date(vk('validation.date_invalid'))
+  .refine((value) => value <= pragueDayKey(Date.now()), vk('validation.commissioned_in_future'));
 
 // No `z.coerce`: an empty numeric input coerces to 0, which passes most of these
 // bounds and would quietly store a wrong parameter. The forms convert instead.
@@ -20,6 +27,7 @@ export const pvDeviceSchema = z.object({
     .number(vk('validation.azimuth_invalid'))
     .min(0, vk('validation.azimuth_invalid'))
     .lt(360, vk('validation.azimuth_invalid')),
+  commissionedOn: commissionedOnSchema,
 });
 
 export type PVDeviceFormValues = z.infer<typeof pvDeviceSchema>;
@@ -54,6 +62,7 @@ export const batteryDeviceSchema = z
       .number(vk('validation.cycle_life_invalid'))
       .int(vk('validation.cycle_life_invalid'))
       .positive(vk('validation.cycle_life_invalid')),
+    commissionedOn: commissionedOnSchema,
   })
   .refine((values) => values.minStateOfChargePercent < values.maxStateOfChargePercent, {
     message: vk('validation.state_of_charge_range'),

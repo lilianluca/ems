@@ -4,11 +4,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.timerange import STEP, STEP_HOURS, default_market_window
 from src.core.timeseries import upsert
+from src.devices.age import local_today, years_in_service
 from src.devices.exceptions import DeviceNotFoundError
 from src.devices.repository import DeviceRepository
 from src.forecasts.models import PVGenerationForecast
 from src.simulation.exceptions import NoWeatherDataError
-from src.simulation.pv_model import label_radiation_by_step_start, simulate_pv_generation
+from src.simulation.pv_model import (
+    aged_power_kwp,
+    label_radiation_by_step_start,
+    simulate_pv_generation,
+)
 from src.simulation.schemas import PVGenerationPoint, PVSimulationResult
 from src.sites.exceptions import SiteNotFoundError
 from src.sites.repository import SiteRepository
@@ -39,7 +44,12 @@ class SimulationService:
             weather=weather,
             latitude=site.latitude,
             longitude=site.longitude,
-            installed_power_kwp=device.installed_power_kwp,
+            # As old as the panels are today, for the whole two-day forecast:
+            # over two days the power moves by 0.003 %.
+            installed_power_kwp=aged_power_kwp(
+                device.installed_power_kwp,
+                years_in_service(device.commissioned_on, local_today()),
+            ),
             inverter_power_kw=device.inverter_power_kw,
             tilt_degrees=device.tilt_degrees,
             azimuth_degrees=device.azimuth_degrees,

@@ -69,6 +69,8 @@ export const cs = {
     azimuth_invalid: 'Azimut musí být mezi 0 a 360°.',
     percent_invalid: 'Zadejte hodnotu v procentech.',
     cycle_life_invalid: 'Zadejte kladné celé číslo.',
+    date_invalid: 'Zadejte platné datum.',
+    commissioned_in_future: 'Datum nesmí být v budoucnosti.',
     appliance_name_required: 'Název spotřebiče je povinný.',
     power_not_negative: 'Zadejte nezáporné číslo.',
     priority_invalid: 'Priorita musí být 1 až 4.',
@@ -296,6 +298,11 @@ export const cs = {
     cycle_life: 'Životnost',
     cycles_unit: 'cyklů',
     usable_range: 'Využitelný rozsah',
+    commissioned_on: 'Uvedeno do provozu',
+    hint_commissioned_on_pv:
+      'Panely ztrácejí asi 0,5 % výkonu ročně. Predikce výroby počítá s výkonem, jaký mají dnes.',
+    hint_commissioned_on_battery:
+      'Baterie stárne i nepoužívaná, asi o 1,5 % kapacity ročně. Zdraví baterie to započítá k opotřebení z cyklů.',
 
     hint_kwp: 'Špičkový výkon panelů v kWp podle projektu.',
     hint_inverter: 'Bývá o něco nižší než výkon panelů.',
@@ -372,7 +379,6 @@ export const cs = {
     health: 'Zdraví baterie',
     cycles: 'Počet cyklů',
     outlook: 'Do 80 % zdraví',
-    outlook_over: 'více než {{years}}',
     outlook_hint: 'při tempu za poslední rok',
   },
 

@@ -1,10 +1,22 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import AfterValidator, Field, model_validator
 
 from src.core.schemas import APIBaseModel
+from src.devices.age import local_today
 from src.devices.enums import DeviceType
+
+
+def _not_in_future(value: date) -> date:
+    """Reject a device that has not gone into service yet: it has no age to count."""
+    if value > local_today():
+        raise ValueError("commissionedOn cannot be in the future.")
+    return value
+
+
+# The day a device went into service, from which it ages.
+CommissionDate = Annotated[date, AfterValidator(_not_in_future)]
 
 
 class PVDeviceCreate(APIBaseModel):
@@ -15,6 +27,7 @@ class PVDeviceCreate(APIBaseModel):
     inverter_power_kw: float = Field(gt=0)
     tilt_degrees: float = Field(ge=0, le=90)
     azimuth_degrees: float = Field(ge=0, lt=360)
+    commissioned_on: CommissionDate = Field(default_factory=local_today)
 
 
 class BatteryDeviceCreate(APIBaseModel):
@@ -30,6 +43,7 @@ class BatteryDeviceCreate(APIBaseModel):
     round_trip_efficiency: float = Field(default=0.9, gt=0, le=1)
     # Full cycles until capacity has faded to 80 %, as a datasheet quotes it.
     cycle_life: int = Field(default=6000, gt=0)
+    commissioned_on: CommissionDate = Field(default_factory=local_today)
 
     @model_validator(mode="after")
     def validate_state_of_charge_range(self) -> BatteryDeviceCreate:
@@ -50,6 +64,7 @@ class PVDeviceRead(APIBaseModel):
     inverter_power_kw: float
     tilt_degrees: float
     azimuth_degrees: float
+    commissioned_on: date
     created_at: datetime
 
 
@@ -61,6 +76,7 @@ class PVDeviceUpdate(APIBaseModel):
     inverter_power_kw: float | None = Field(default=None, gt=0)
     tilt_degrees: float | None = Field(default=None, ge=0, le=90)
     azimuth_degrees: float | None = Field(default=None, ge=0, lt=360)
+    commissioned_on: CommissionDate | None = None
 
 
 class BatteryDeviceRead(APIBaseModel):
@@ -77,6 +93,7 @@ class BatteryDeviceRead(APIBaseModel):
     max_state_of_charge: float
     round_trip_efficiency: float
     cycle_life: int
+    commissioned_on: date
     created_at: datetime
 
 
@@ -91,6 +108,7 @@ class BatteryDeviceUpdate(APIBaseModel):
     max_state_of_charge: float | None = Field(default=None, gt=0, le=1)
     round_trip_efficiency: float | None = Field(default=None, gt=0, le=1)
     cycle_life: int | None = Field(default=None, gt=0)
+    commissioned_on: CommissionDate | None = None
 
 
 class HeatPumpDeviceCreate(APIBaseModel):
@@ -182,12 +200,11 @@ class BatteryStateRead(APIBaseModel):
 
 
 class BatteryHealthRead(APIBaseModel):
-    """How worn a battery is, from the cycles it has been through.
+    """How worn a battery is, from the cycles it has been through and its age.
 
-    `years_to_end_of_life` is how long the recent pace of cycling takes to reach
-    80 % health. It is None for a battery with under a day of history or one that
-    is not being cycled, and an upper bound otherwise: ageing with time alone is
-    not modelled.
+    `years_to_end_of_life` is how long the recent pace of cycling, together with
+    ageing over time, takes to reach 80 % health. It is None for a battery with
+    under a day of history, whose pace is not known yet.
     """
 
     device_id: int

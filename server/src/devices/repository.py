@@ -1,3 +1,5 @@
+from datetime import date
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -46,6 +48,7 @@ class DeviceRepository:
         inverter_power_kw: float,
         tilt_degrees: float,
         azimuth_degrees: float,
+        commissioned_on: date,
     ) -> PVDevice:
         """Create a new photovoltaic (solar panel) device."""
         device = PVDevice(
@@ -55,6 +58,7 @@ class DeviceRepository:
             inverter_power_kw=inverter_power_kw,
             tilt_degrees=tilt_degrees,
             azimuth_degrees=azimuth_degrees,
+            commissioned_on=commissioned_on,
         )
         self.db.add(device)
         await self.db.flush()
@@ -71,6 +75,7 @@ class DeviceRepository:
         max_state_of_charge: float,
         round_trip_efficiency: float,
         cycle_life: int,
+        commissioned_on: date,
     ) -> BatteryDevice:
         """Create a new battery energy storage device."""
         device = BatteryDevice(
@@ -83,6 +88,7 @@ class DeviceRepository:
             max_state_of_charge=max_state_of_charge,
             round_trip_efficiency=round_trip_efficiency,
             cycle_life=cycle_life,
+            commissioned_on=commissioned_on,
         )
         self.db.add(device)
         await self.db.flush()

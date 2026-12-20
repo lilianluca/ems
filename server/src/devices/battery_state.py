@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.timerange import STEP_HOURS, UTC_TZ
 from src.core.timeseries import upsert
+from src.devices.age import local_today, years_in_service
 from src.devices.battery_health import BatteryHealth, battery_health
 from src.devices.models import BatteryDevice, BatteryState
 from src.simulation.battery_model import BatterySample
@@ -89,9 +90,14 @@ async def read_first_recorded_at(db: AsyncSession, device_id: int) -> datetime |
 
 
 async def read_battery_health(db: AsyncSession, device: BatteryDevice) -> BatteryHealth:
-    """Work out how worn the battery is from everything it has delivered so far."""
+    """Work out how worn the battery is from everything it has delivered and its age.
+
+    The age is taken as of today and stands for the whole two-day plan, over
+    which it moves the health by less than a hundredth of a percent.
+    """
     return battery_health(
         discharged_kwh=await read_discharged_kwh(db, device.id),
         capacity_kwh=device.capacity_kwh,
         cycle_life=device.cycle_life,
+        years_in_service=years_in_service(device.commissioned_on, local_today()),
     )
