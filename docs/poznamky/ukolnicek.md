@@ -81,5 +81,6 @@ spotových cen od 10. 7. 2026**, takže všechno níž jde udělat bez jediného
 - [x] Ztráty přeměny energie (FVE) – upřesněno: v modelu už jsou (ztráty na
       straně panelů, střídač, účinnost baterie). Stačí je sepsat, viz
       [ztraty.md](../vypocty/ztraty.md).
-- [ ] Sepsat všechny situace, které mohou nastat (sníh - FVE nefunguje) –
-      upřesněno: stačí popsat, modelovat se nemusí.
+- [x] Sepsat všechny situace, které mohou nastat (sníh - FVE nefunguje) –
+      upřesněno: stačí popsat, modelovat se nemusí. Viz
+      [situace.md](../vypocty/situace.md).

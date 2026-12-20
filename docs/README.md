@@ -38,6 +38,7 @@ systémem.
 | [Bilance a úspory](vypocty/uspory.md)                 | Kolik baterie ušetřila?                                           |
 | [Zdraví baterie](vypocty/zdravi-baterie.md)           | Kolik kapacity baterii zbývá?                                     |
 | [Ztráty přeměny energie](vypocty/ztraty.md)           | Se kterými ztrátami model počítá?                                 |
+| [Situace, které mohou nastat](vypocty/situace.md)     | Co systém udělá, když sněží, vypadne síť nebo chybí data?         |
 
 ## Provoz
 
