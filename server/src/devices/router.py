@@ -55,6 +55,7 @@ async def create_pv_device(
         inverter_power_kw=payload.inverter_power_kw,
         tilt_degrees=payload.tilt_degrees,
         azimuth_degrees=payload.azimuth_degrees,
+        commissioned_on=payload.commissioned_on,
     )
 
 
@@ -76,6 +77,7 @@ async def update_pv_device(
         inverter_power_kw=payload.inverter_power_kw,
         tilt_degrees=payload.tilt_degrees,
         azimuth_degrees=payload.azimuth_degrees,
+        commissioned_on=payload.commissioned_on,
     )
 
 
@@ -102,6 +104,7 @@ async def create_battery_device(
         max_state_of_charge=payload.max_state_of_charge,
         round_trip_efficiency=payload.round_trip_efficiency,
         cycle_life=payload.cycle_life,
+        commissioned_on=payload.commissioned_on,
     )
 
 
@@ -128,6 +131,7 @@ async def update_battery_device(
         max_state_of_charge=payload.max_state_of_charge,
         round_trip_efficiency=payload.round_trip_efficiency,
         cycle_life=payload.cycle_life,
+        commissioned_on=payload.commissioned_on,
     )
 
 

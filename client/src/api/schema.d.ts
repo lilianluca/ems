@@ -899,6 +899,11 @@ export interface components {
              * @default 6000
              */
             cycleLife: number;
+            /**
+             * Commissionedon
+             * Format: date
+             */
+            commissionedOn?: string;
         };
         /**
          * BatteryDeviceRead
@@ -931,6 +936,11 @@ export interface components {
             /** Cyclelife */
             cycleLife: number;
             /**
+             * Commissionedon
+             * Format: date
+             */
+            commissionedOn: string;
+            /**
              * Createdat
              * Format: date-time
              */
@@ -957,15 +967,16 @@ export interface components {
             roundTripEfficiency?: number | null;
             /** Cyclelife */
             cycleLife?: number | null;
+            /** Commissionedon */
+            commissionedOn?: string | null;
         };
         /**
          * BatteryHealthRead
-         * @description How worn a battery is, from the cycles it has been through.
+         * @description How worn a battery is, from the cycles it has been through and its age.
          *
-         *     `years_to_end_of_life` is how long the recent pace of cycling takes to reach
-         *     80 % health. It is None for a battery with under a day of history or one that
-         *     is not being cycled, and an upper bound otherwise: ageing with time alone is
-         *     not modelled.
+         *     `years_to_end_of_life` is how long the recent pace of cycling, together with
+         *     ageing over time, takes to reach 80 % health. It is None for a battery with
+         *     under a day of history, whose pace is not known yet.
          */
         BatteryHealthRead: {
             /** Deviceid */
@@ -1305,6 +1316,11 @@ export interface components {
             tiltDegrees: number;
             /** Azimuthdegrees */
             azimuthDegrees: number;
+            /**
+             * Commissionedon
+             * Format: date
+             */
+            commissionedOn?: string;
         };
         /**
          * PVDeviceRead
@@ -1331,6 +1347,11 @@ export interface components {
             /** Azimuthdegrees */
             azimuthDegrees: number;
             /**
+             * Commissionedon
+             * Format: date
+             */
+            commissionedOn: string;
+            /**
              * Createdat
              * Format: date-time
              */
@@ -1351,6 +1372,8 @@ export interface components {
             tiltDegrees?: number | null;
             /** Azimuthdegrees */
             azimuthDegrees?: number | null;
+            /** Commissionedon */
+            commissionedOn?: string | null;
         };
         /**
          * PVGenerationPoint

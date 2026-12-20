@@ -9,6 +9,19 @@ DC_LOSSES = 0.10  # DC-side losses: cables, soiling, mismatch (without inverter!
 
 RADIATION_COLUMNS = ["ghi", "dni", "dhi"]
 
+# Share of their power panels lose a year: the median of nearly 2000 measured
+# rates (Jordan & Kurtz 2013), in line with NREL's 0.48 % for cooler climates.
+DEGRADATION_PER_YEAR = 0.005
+
+
+def aged_power_kwp(installed_power_kwp: float, years_in_service: float) -> float:
+    """Peak power of panels that have lost `DEGRADATION_PER_YEAR` each year.
+
+    Only the panels age; the inverter keeps its limit, so one that used to clip
+    clips less and hides part of the loss.
+    """
+    return installed_power_kwp * max(0.0, 1 - DEGRADATION_PER_YEAR * years_in_service)
+
 
 def label_radiation_by_step_start(weather: pd.DataFrame, step: pd.Timedelta) -> pd.DataFrame:
     """Move each radiation value to the step it is the mean of.

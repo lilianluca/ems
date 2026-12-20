@@ -10,11 +10,15 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { useNow } from '@/hooks/use-now';
+import { pragueDayKey } from '@/lib/datetime';
 import { numberFromInput, toInputValue } from '@/lib/form';
 import type { ValidationKey } from '@/lib/i18n/keys';
 
 import { type BatteryDevice, useCreateBatteryDevice, useUpdateBatteryDevice } from '../api';
 import { type BatteryDeviceFormValues, batteryDeviceSchema } from '../schemas';
+
+const TODAY_REFRESH_MS = 60_000;
 
 interface BatteryDeviceFormProps {
   siteId: number;
@@ -31,6 +35,8 @@ export function BatteryDeviceForm({ siteId, device }: BatteryDeviceFormProps) {
   const createDevice = useCreateBatteryDevice(siteId);
   const updateDevice = useUpdateBatteryDevice(siteId, device?.id ?? 0);
   const mutation = device ? updateDevice : createDevice;
+  // A new battery goes into service today unless told otherwise.
+  const today = pragueDayKey(useNow(TODAY_REFRESH_MS));
 
   const { control, handleSubmit, setError, formState } = useForm<BatteryDeviceFormValues>({
     resolver: zodResolver(batteryDeviceSchema),
@@ -44,6 +50,7 @@ export function BatteryDeviceForm({ siteId, device }: BatteryDeviceFormProps) {
           maxStateOfChargePercent: toPercent(device.maxStateOfCharge),
           roundTripEfficiencyPercent: toPercent(device.roundTripEfficiency),
           cycleLife: device.cycleLife,
+          commissionedOn: device.commissionedOn,
         }
       : {
           name: '',
@@ -56,6 +63,7 @@ export function BatteryDeviceForm({ siteId, device }: BatteryDeviceFormProps) {
           maxStateOfChargePercent: 100,
           roundTripEfficiencyPercent: 90,
           cycleLife: 6000,
+          commissionedOn: today,
         },
   });
 
@@ -72,6 +80,7 @@ export function BatteryDeviceForm({ siteId, device }: BatteryDeviceFormProps) {
         maxStateOfCharge: toFraction(values.maxStateOfChargePercent),
         roundTripEfficiency: toFraction(values.roundTripEfficiencyPercent),
         cycleLife: values.cycleLife,
+        commissionedOn: values.commissionedOn,
       },
       {
         onSuccess: (saved) => {
@@ -206,6 +215,30 @@ export function BatteryDeviceForm({ siteId, device }: BatteryDeviceFormProps) {
               '6000',
               t('devices.hint_cycle_life'),
             )}
+
+            <Controller
+              control={control}
+              name="commissionedOn"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="commissionedOn">{t('devices.commissioned_on')}</FieldLabel>
+                  <Input
+                    {...field}
+                    id="commissionedOn"
+                    type="date"
+                    max={today}
+                    className="sm:w-1/2"
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {t('devices.hint_commissioned_on_battery')}
+                  </p>
+                  {fieldState.error && (
+                    <FieldError>{t(fieldState.error.message as ValidationKey)}</FieldError>
+                  )}
+                </Field>
+              )}
+            />
 
             {formState.errors.root && (
               <p role="alert" className="text-sm text-destructive">

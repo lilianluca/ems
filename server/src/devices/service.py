@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -55,6 +55,7 @@ class DeviceService:
         inverter_power_kw: float,
         tilt_degrees: float,
         azimuth_degrees: float,
+        commissioned_on: date,
     ) -> PVDevice:
         """Create a new photovoltaic (solar panel) device."""
         logger.info(f"Creating PV device '{name}' for site with ID {site_id}.")
@@ -66,6 +67,7 @@ class DeviceService:
             inverter_power_kw=inverter_power_kw,
             tilt_degrees=tilt_degrees,
             azimuth_degrees=azimuth_degrees,
+            commissioned_on=commissioned_on,
         )
         await self.db.commit()
         logger.info(f"PV device '{name}' with ID {device.id} created for site with ID {site_id}.")
@@ -82,6 +84,7 @@ class DeviceService:
         max_state_of_charge: float,
         round_trip_efficiency: float,
         cycle_life: int,
+        commissioned_on: date,
     ) -> BatteryDevice:
         """Create a new battery energy storage device."""
         logger.info(f"Creating battery device '{name}' for site with ID {site_id}.")
@@ -96,6 +99,7 @@ class DeviceService:
             max_state_of_charge=max_state_of_charge,
             round_trip_efficiency=round_trip_efficiency,
             cycle_life=cycle_life,
+            commissioned_on=commissioned_on,
         )
         await self.db.commit()
         logger.info(
@@ -143,6 +147,7 @@ class DeviceService:
         inverter_power_kw: float | None,
         tilt_degrees: float | None,
         azimuth_degrees: float | None,
+        commissioned_on: date | None,
     ) -> PVDevice:
         """Update a photovoltaic (solar panel) device."""
         logger.info(f"Updating PV device with ID {device_id}.")
@@ -158,6 +163,8 @@ class DeviceService:
             device.tilt_degrees = tilt_degrees
         if azimuth_degrees is not None:
             device.azimuth_degrees = azimuth_degrees
+        if commissioned_on is not None:
+            device.commissioned_on = commissioned_on
 
         await self.db.commit()
         await self.db.refresh(device)
@@ -175,6 +182,7 @@ class DeviceService:
         max_state_of_charge: float | None,
         round_trip_efficiency: float | None,
         cycle_life: int | None,
+        commissioned_on: date | None,
     ) -> BatteryDevice:
         """Update a battery energy storage device."""
         logger.info(f"Updating battery device with ID {device_id}.")
@@ -209,6 +217,8 @@ class DeviceService:
             device.round_trip_efficiency = round_trip_efficiency
         if cycle_life is not None:
             device.cycle_life = cycle_life
+        if commissioned_on is not None:
+            device.commissioned_on = commissioned_on
 
         await self.db.commit()
         await self.db.refresh(device)
@@ -384,13 +394,13 @@ class DeviceService:
             equivalent_full_cycles=health.equivalent_full_cycles,
             state_of_health=health.state_of_health,
             effective_capacity_kwh=health.effective_capacity_kwh,
-            years_to_end_of_life=await self._years_to_end_of_life(
-                device, health.equivalent_full_cycles
-            ),
+            years_to_end_of_life=await self._years_to_end_of_life(device, health.state_of_health),
         )
 
-    async def _years_to_end_of_life(self, device: BatteryDevice, cycles: float) -> float | None:
-        """Project the recent pace of cycling forward to the end of the battery's life."""
+    async def _years_to_end_of_life(
+        self, device: BatteryDevice, state_of_health: float
+    ) -> float | None:
+        """Project the recent pace of cycling, and ageing with time, to the end of life."""
         now = datetime.now(UTC_TZ)
         first_recorded_at = await read_first_recorded_at(self.db, device.id)
         if first_recorded_at is None:
@@ -406,7 +416,7 @@ class DeviceService:
         recent_kwh = await read_discharged_kwh(self.db, device.id, since=now - window)
         cycles_per_year = recent_kwh / device.capacity_kwh / (window / timedelta(days=365))
         return years_to_end_of_life(
-            equivalent_full_cycles=cycles,
+            state_of_health=state_of_health,
             cycle_life=device.cycle_life,
             cycles_per_year=cycles_per_year,
         )

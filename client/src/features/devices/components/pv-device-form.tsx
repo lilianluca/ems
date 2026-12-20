@@ -10,12 +10,16 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { useNow } from '@/hooks/use-now';
+import { pragueDayKey } from '@/lib/datetime';
 import { numberFromInput, toInputValue } from '@/lib/form';
 import type { ValidationKey } from '@/lib/i18n/keys';
 
 import { type PVDevice, useCreatePVDevice, useUpdatePVDevice } from '../api';
 import { compassPoint } from '../compass';
 import { type PVDeviceFormValues, pvDeviceSchema } from '../schemas';
+
+const TODAY_REFRESH_MS = 60_000;
 
 interface PVDeviceFormProps {
   siteId: number;
@@ -28,6 +32,8 @@ export function PVDeviceForm({ siteId, device }: PVDeviceFormProps) {
   const createDevice = useCreatePVDevice(siteId);
   const updateDevice = useUpdatePVDevice(siteId, device?.id ?? 0);
   const mutation = device ? updateDevice : createDevice;
+  // A new array goes into service today unless told otherwise.
+  const today = pragueDayKey(useNow(TODAY_REFRESH_MS));
 
   const { control, handleSubmit, setError, formState } = useForm<PVDeviceFormValues>({
     resolver: zodResolver(pvDeviceSchema),
@@ -38,6 +44,7 @@ export function PVDeviceForm({ siteId, device }: PVDeviceFormProps) {
           inverterPowerKw: device.inverterPowerKw,
           tiltDegrees: device.tiltDegrees,
           azimuthDegrees: device.azimuthDegrees,
+          commissionedOn: device.commissionedOn,
         }
       : {
           name: '',
@@ -45,6 +52,7 @@ export function PVDeviceForm({ siteId, device }: PVDeviceFormProps) {
           inverterPowerKw: undefined,
           tiltDegrees: undefined,
           azimuthDegrees: undefined,
+          commissionedOn: today,
         },
   });
 
@@ -212,6 +220,30 @@ export function PVDeviceForm({ siteId, device }: PVDeviceFormProps) {
                 )}
               />
             </div>
+
+            <Controller
+              control={control}
+              name="commissionedOn"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="commissionedOn">{t('devices.commissioned_on')}</FieldLabel>
+                  <Input
+                    {...field}
+                    id="commissionedOn"
+                    type="date"
+                    max={today}
+                    className="sm:w-1/2"
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {t('devices.hint_commissioned_on_pv')}
+                  </p>
+                  {fieldState.error && (
+                    <FieldError>{t(fieldState.error.message as ValidationKey)}</FieldError>
+                  )}
+                </Field>
+              )}
+            />
 
             {formState.errors.root && (
               <p role="alert" className="text-sm text-destructive">

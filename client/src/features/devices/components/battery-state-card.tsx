@@ -19,12 +19,6 @@ const NOW_REFRESH_MS = 60_000;
  */
 const STALE_AFTER_MS = 2 * STEP_DURATION_MS;
 
-/**
- * The outlook counts cycles only. Past this many years a battery is worn out by
- * age whatever the cycle count says, so a longer figure would be false precision.
- */
-const OUTLOOK_CAP_YEARS = 30;
-
 interface BatteryStateCardsProps {
   siteId: number;
 }
@@ -137,16 +131,13 @@ function BatteryStateCard({ siteId, battery }: BatteryStateCardProps) {
                   </div>
                 </>
               )}
-              {/* Absent for a battery too young or too idle to project from. */}
+              {/* Absent for a battery with under a day of history to take a pace
+                  from. Ageing with time keeps it finite, so it needs no cap. */}
               {health?.yearsToEndOfLife != null && (
                 <div>
                   <p className="text-xs text-muted-foreground">{t('battery_state.outlook')}</p>
                   <p className="tabular-nums">
-                    {health.yearsToEndOfLife > OUTLOOK_CAP_YEARS
-                      ? t('battery_state.outlook_over', {
-                          years: formatYears(OUTLOOK_CAP_YEARS, i18n.language),
-                        })
-                      : formatYears(health.yearsToEndOfLife, i18n.language)}{' '}
+                    {formatYears(health.yearsToEndOfLife, i18n.language)}{' '}
                     <span className="text-sm text-muted-foreground">
                       {t('battery_state.outlook_hint')}
                     </span>
