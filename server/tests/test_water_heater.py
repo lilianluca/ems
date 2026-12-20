@@ -7,6 +7,7 @@ from src.appliances.water_heater import (
     DAILY_HEAT_PER_PERSON_KWH,
     PROFILE_M_KWH,
     generate_water_heater_forecast,
+    heat_from_house_kw,
 )
 
 STEP = pd.Timedelta(minutes=15)
@@ -42,6 +43,14 @@ def test_electricity_over_a_day(occupants: int, kwh: float) -> None:
     """The daily table: every drawn kilowatt-hour of heat is reheated the same day."""
     forecast = _forecast(_day("2026-11-23"), occupants)
     assert forecast.sum() / 4 == pytest.approx(kwh, abs=0.005)
+
+
+@pytest.mark.parametrize(
+    ("occupants", "kw"), [(0, 0.0), (1, 0.078), (2, 0.155), (3, 0.233), (4, 0.311)]
+)
+def test_heat_taken_from_the_house(occupants: int, kw: float) -> None:
+    """The table of the heater in a heated room: all but 1/COP comes from the air."""
+    assert heat_from_house_kw(occupants, COP) == pytest.approx(kw, abs=0.0005)
 
 
 def test_the_day_of_three() -> None:

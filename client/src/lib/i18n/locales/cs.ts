@@ -279,6 +279,9 @@ export const cs = {
     hint_water_heater_cop:
       'Z technického listu, podle EN 16147. Vyberte teplotu vzduchu podle místnosti, kde bojler stojí: A15 pro sklep, A20 pro vytápěný prostor.',
     hint_water_heater_heat_power: 'Z technického listu: tepelný výkon tepelného čerpadla bojleru.',
+    water_heater_in_heated_space: 'Stojí ve vytápěném prostoru',
+    hint_water_heater_in_heated_space:
+      'Bojler bere teplo ze vzduchu v domě a v topné sezóně ho musí nahradit tepelné čerpadlo. Vypněte, stojí-li ve sklepě nebo v garáži.',
 
     installed_power: 'Výkon panelů',
     inverter_power: 'Výkon střídače',

@@ -282,6 +282,9 @@ export const en = {
     hint_water_heater_cop:
       'From the datasheet, according to EN 16147. Pick the air temperature of the room the heater stands in: A15 for a basement, A20 for a heated space.',
     hint_water_heater_heat_power: "From the datasheet: the heater's heat pump heat output.",
+    water_heater_in_heated_space: 'Stands in a heated room',
+    hint_water_heater_in_heated_space:
+      'The heater takes heat from the air in the house, which the heat pump has to replace during the heating season. Leave off for a cellar or garage.',
 
     installed_power: 'Panel power',
     inverter_power: 'Inverter power',

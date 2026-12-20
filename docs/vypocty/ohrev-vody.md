@@ -24,15 +24,20 @@ Nová lokalita má 2 osoby.
 
 Parametry bojleru, zadávají se na stránce **Zařízení**:
 
-| Parametr     | Jednotka | Význam                                                   |
-| ------------ | -------- | -------------------------------------------------------- |
-| Topný faktor | –        | COP podle normy EN 16147 z technického listu             |
-| Topný výkon  | kW       | kolik tepla tepelné čerpadlo bojleru dodá, z téhož listu |
+| Parametr                    | Jednotka | Význam                                                   |
+| --------------------------- | -------- | -------------------------------------------------------- |
+| Topný faktor                | –        | COP podle normy EN 16147 z technického listu             |
+| Topný výkon                 | kW       | kolik tepla tepelné čerpadlo bojleru dodá, z téhož listu |
+| Stojí ve vytápěném prostoru | ano/ne   | bere teplo ze vzduchu, který vytápí čerpadlo, viz krok 5 |
 
 Výrobci uvádějí COP podle EN 16147 pro různé teploty nasávaného vzduchu,
 například A7, A15 nebo A20 (7, 15 nebo 20 °C). Zadává se hodnota, která nejlépe
 odpovídá místnosti, kde bojler stojí: A15 pro chladnější sklep, A20 pro vytápěný
 prostor.
+
+Nový bojler má u vytápěného prostoru „ne“, protože bojlery obvykle stojí ve
+sklepě nebo v technické místnosti. Stávajícím lokalitám se tak výpočet nezmění,
+dokud to uživatel nezapne.
 
 Spotřeba bojleru se počítá, jen když má lokalita bojler a aspoň jednu osobu.
 
@@ -112,6 +117,37 @@ $$
 P_\text{elektřina} = \frac{Q}{0{,}25\ \text{h} \times \text{COP}}
 $$
 
+### 5. Kolik tepla bojler vezme z domu
+
+Tepelné čerpadlo bojleru teplo nevyrábí, přenáší ho ze vzduchu v místnosti do
+vody. Z celého tepla, které voda dostane, dodá elektřina jen díl $1/\text{COP}$.
+Zbytek čerpadlo vezme ze vzduchu:
+
+$$
+Q_\text{z domu} = Q_\text{den} \times \left(1 - \frac{1}{\text{COP}}\right)
+$$
+
+Stojí-li bojler ve **vytápěném prostoru**, ochlazuje dům. Toto teplo pak musí
+v topné sezóně dodat [tepelné čerpadlo pro vytápění](tepelne-cerpadlo.md), které
+proto spotřebuje víc elektřiny. Bojler ve sklepě nebo v garáži bere teplo z
+nevytápěného prostoru a vytápění neovlivní.
+
+Bojler bere teplo nárazově, hlavně ráno a večer po velkých odběrech. Dům ale
+chladne pomalu a vytápění chybějící teplo dohání během mnoha hodin. Proto se teplo
+z domu rozprostře rovnoměrně přes celý den:
+
+$$
+P_\text{z domu} = \frac{Q_\text{z domu}}{24\ \text{h}}
+$$
+
+O tento výkon se zvýší potřeba tepla tepelného čerpadla v každé čtvrthodině, kdy
+se topí. Mimo topnou sezónu teplo z místnosti nikomu nechybí. Bojler dům jen
+trochu ochladí, což v létě nevadí.
+
+Když lokalita nemá čerpadlo pro vytápění nebo [topí krbem](krb.md), krok 5 se
+nepočítá. Teplo, které bojler vezme, pak nahradí jiný zdroj, který do spotřeby
+elektřiny nepočítáme.
+
 ### Režim úspor
 
 Bojler se chová jako spotřebič s prioritou **nezbytné** (1), takže ho žádný
@@ -150,6 +186,41 @@ ohřívá vodu obyčejným elektrickým bojlerem zadaným jako spotřebič. Ten 
 1,71 kWh, tedy asi třetinu, protože z kilowatthodiny elektřiny dodá přes 4 kWh
 tepla.
 
+### Bojler ve vytápěném prostoru
+
+Stejný bojler, COP 4,27. Teplo, které vezme z domu:
+
+| Osob | Teplo do vody | Z toho z domu | Rozprostřeno přes den |
+| ---: | ------------: | ------------: | --------------------: |
+|    1 |      2,43 kWh |      1,86 kWh |              0,078 kW |
+|    2 |      4,87 kWh |      3,73 kWh |              0,155 kW |
+|    3 |      7,30 kWh |      5,59 kWh |              0,233 kW |
+|    4 |      9,73 kWh |      7,45 kWh |              0,311 kW |
+
+Kolik elektřiny to stojí navíc, závisí na tepelném čerpadle domu a na počasí.
+Pro dům a čerpadlo z [příkladu u tepelného čerpadla](tepelne-cerpadlo.md#příklad)
+a tříčlennou domácnost:
+
+| Den          | Teplota v průběhu dne | Čerpadlo dosud | S bojlerem v domě |          Navíc |
+| ------------ | --------------------: | -------------: | ----------------: | -------------: |
+| silný mráz   |          −10 až −2 °C |       17,2 kWh |          18,5 kWh |  1,3 kWh (8 %) |
+| běžná zima   |            −3 až 3 °C |        9,2 kWh |          10,8 kWh | 1,5 kWh (16 %) |
+| jaro         |            2 až 12 °C |        3,9 kWh |           5,0 kWh | 1,1 kWh (29 %) |
+| teplý duben  |            8 až 18 °C |        1,1 kWh |           1,7 kWh | 0,6 kWh (56 %) |
+| léto         |           15 až 28 °C |          0 kWh |             0 kWh |          0 kWh |
+
+V absolutních číslech je to málo, kolem 1 až 1,5 kWh za den. Na jaře je to ale
+velký díl, protože samotné vytápění je tehdy malé.
+
+V zimě tak bojler ve vytápěném prostoru stojí skoro dvakrát tolik, než ukazuje
+jeho vlastní spotřeba: v běžný zimní den 1,71 kWh za bojler a 1,5 kWh navíc za
+vytápění. Levnější teplo ze vzduchu je totiž teplo, které předtím do domu dodalo
+čerpadlo pro vytápění.
+
+V silném mrazu, kdy čerpadlo jede na maximální výkon, se už víc tepla dodat
+nedá. Teplo, které bojler vezme, pak dům jen ochladí nebo ho musí dodat jiný
+zdroj. Model ho v té čtvrthodině do elektřiny nepřičte.
+
 ## Kde v kódu
 
 | Co                        | Kde                                                                                                              |
@@ -157,6 +228,8 @@ tepla.
 | Spotřeba po čtvrthodinách | `generate_water_heater_forecast` v [appliances/water_heater.py](../../server/src/appliances/water_heater.py)     |
 | Teplo na osobu            | `DAILY_HEAT_PER_PERSON_KWH`, `LITRES_PER_PERSON` tamtéž                                                          |
 | Odběrový profil M         | `PROFILE_M`, `heat_drawn_kwh` tamtéž                                                                             |
+| Teplo z domu              | `heat_from_house_kw` tamtéž                                                                                      |
+| Přičtení k vytápění       | `ApplianceService._heat_pump_forecast` v [appliances/service.py](../../server/src/appliances/service.py)         |
 | Přičtení ke spotřebě      | `ApplianceService.generate_and_store_forecast` v [appliances/service.py](../../server/src/appliances/service.py) |
 | Parametry bojleru         | `WaterHeaterDevice` v [devices/models.py](../../server/src/devices/models.py)                                    |
 | Počet osob                | `occupants` lokality v [sites/models.py](../../server/src/sites/models.py)                                       |
@@ -165,7 +238,7 @@ tepla.
 | Testy podle příkladů výše | [tests/test_water_heater.py](../../server/tests/test_water_heater.py)                                            |
 
 Predikce se přepočítá hned po uložení domu a po přidání, úpravě nebo smazání
-bojleru.
+bojleru. Přepínač „Stojí ve vytápěném prostoru“ je ve formuláři bojleru.
 
 ## Předpoklady a omezení
 
@@ -185,8 +258,16 @@ bojleru.
 - **Záložní elektrická spirála se nepočítá.** Bojler ji zapíná při nízké teplotě
   vzduchu nebo při velkém odběru. Model předpokládá, že vše zvládne tepelné
   čerpadlo.
-- **Ochlazování místnosti se nepočítá.** Bojler bere teplo ze vzduchu v
-  místnosti. Stojí-li ve vytápěném prostoru, musí toto teplo nahradit vytápění.
+- **Teplo z domu je rozprostřené přes celý den.** Skutečně ho bojler bere
+  nárazově a dům chladne postupně. Model nemá tepelnou setrvačnost domu, takže
+  den průměruje.
+- **Topná sezóna má ostrou hranici.** Teplo z domu se počítá jen pod
+  vyrovnávací teplotou 15 °C. Ve skutečnosti bojler, který bere teplo z domu,
+  hranici, kdy se začíná topit, o něco zvedne. Pro dům z příkladu asi o 2,5 °C.
+- **Bojler buď stojí ve vytápěném prostoru, nebo ne.** Nevytápěný sklep, který
+  s domem sousedí, ve skutečnosti také trochu ochlazuje dům. Model to nezná.
+- **V létě se chlazení nepočítá.** Bojler v létě dům trochu ochladí. Klimatizaci
+  ani chlazení model nezná, takže z toho žádná úspora nevzniká.
 - **Plán bojler neřídí.** Zásobník vody je vlastně zásobník tepla, takže by šlo
   ohřívat vodu předem, třeba z přebytku fotovoltaiky. Tuto možnost zatím
   nevyužíváme.

@@ -136,6 +136,7 @@ class WaterHeaterDeviceCreate(APIBaseModel):
     name: str = Field(min_length=1, max_length=255)
     cop: float = Field(gt=0)
     heat_power_kw: float = Field(gt=0)
+    in_heated_space: bool = False
 
 
 class WaterHeaterDeviceRead(APIBaseModel):
@@ -147,6 +148,7 @@ class WaterHeaterDeviceRead(APIBaseModel):
     type: Literal[DeviceType.WATER_HEATER]
     cop: float
     heat_power_kw: float
+    in_heated_space: bool
     created_at: datetime
 
 
@@ -156,6 +158,7 @@ class WaterHeaterDeviceUpdate(APIBaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
     cop: float | None = Field(default=None, gt=0)
     heat_power_kw: float | None = Field(default=None, gt=0)
+    in_heated_space: bool | None = None
 
 
 DeviceRead = Annotated[

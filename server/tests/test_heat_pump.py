@@ -10,7 +10,7 @@ COPS = (2.5, 4.1, 4.9, 6.3)
 STEP = pd.Timedelta(minutes=15)
 
 
-def _forecast(temps: pd.Series, times: pd.DatetimeIndex) -> pd.Series:
+def _forecast(temps: pd.Series, times: pd.DatetimeIndex, extra_heat_kw: float = 0.0) -> pd.Series:
     return generate_heat_pump_forecast(
         temps,
         times,
@@ -19,12 +19,21 @@ def _forecast(temps: pd.Series, times: pd.DatetimeIndex) -> pd.Series:
         design_outdoor_temp_c=-12.0,
         cops=COPS,
         max_heat_power_kw=2.3,
+        extra_heat_kw=extra_heat_kw,
     )
 
 
-def _at_temperature(temp_c: float) -> float:
+def _at_temperature(temp_c: float, extra_heat_kw: float = 0.0) -> float:
     times = pd.date_range("2026-01-15", periods=1, freq=STEP, tz="UTC")
-    return float(_forecast(pd.Series([temp_c], index=times), times).iloc[0])
+    return float(_forecast(pd.Series([temp_c], index=times), times, extra_heat_kw).iloc[0])
+
+
+def _day_kwh(low: float, high: float, extra_heat_kw: float = 0.0) -> float:
+    """Sum the electricity of a day coldest at 4:00 and warmest at 16:00 [kWh]."""
+    times = pd.date_range("2026-01-15", periods=96, freq=STEP, tz="UTC")
+    hours = np.arange(96) / 4
+    temps = (low + high) / 2 - (high - low) / 2 * np.cos(2 * np.pi * (hours - 4) / 24)
+    return float(_forecast(pd.Series(temps, index=times), times, extra_heat_kw).sum() / 4)
 
 
 @pytest.mark.parametrize(
@@ -48,11 +57,35 @@ def test_cop_interpolates_and_holds_beyond_the_declared_points() -> None:
 )
 def test_electricity_over_a_day(low: float, high: float, kwh: float) -> None:
     """The daily table: coldest at 4:00, warmest at 16:00."""
-    times = pd.date_range("2026-01-15", periods=96, freq=STEP, tz="UTC")
-    hours = np.arange(96) / 4
-    temps = (low + high) / 2 - (high - low) / 2 * np.cos(2 * np.pi * (hours - 4) / 24)
-    forecast = _forecast(pd.Series(temps, index=times), times)
-    assert forecast.sum() / 4 == pytest.approx(kwh, abs=0.05)
+    assert _day_kwh(low, high) == pytest.approx(kwh, abs=0.05)
+
+
+# Heat a water heater for three people with COP 4.27 takes from a heated room,
+# see the example in docs/vypocty/ohrev-vody.md.
+WATER_HEATER_HEAT_KW = 0.233
+
+
+@pytest.mark.parametrize(
+    ("low", "high", "kwh"),
+    [(-10, -2, 18.5), (-3, 3, 10.8), (2, 12, 5.0), (8, 18, 1.7), (15, 28, 0.0)],
+)
+def test_a_water_heater_in_the_house_adds_to_the_heating(
+    low: float, high: float, kwh: float
+) -> None:
+    """The table of the water heater standing in a heated room."""
+    assert _day_kwh(low, high, WATER_HEATER_HEAT_KW) == pytest.approx(kwh, abs=0.05)
+
+
+def test_heat_taken_from_the_house_counts_only_while_heating() -> None:
+    """Below the balance temperature it adds up; above it nobody misses it."""
+    assert _at_temperature(7, WATER_HEATER_HEAT_KW) == pytest.approx(0.201, abs=0.001)
+    assert _at_temperature(15, WATER_HEATER_HEAT_KW) == 0
+    assert _at_temperature(20, WATER_HEATER_HEAT_KW) == 0
+
+
+def test_heat_taken_from_the_house_cannot_exceed_the_pump() -> None:
+    """At -12 °C the pump already runs flat out, so nothing more is drawn."""
+    assert _at_temperature(-12, WATER_HEATER_HEAT_KW) == _at_temperature(-12)
 
 
 def test_steps_past_the_weather_forecast_take_the_last_known_temperature() -> None:

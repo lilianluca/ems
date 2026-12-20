@@ -145,10 +145,16 @@ class DeviceRepository:
         return result.scalar_one_or_none()
 
     async def create_water_heater_device(
-        self, site_id: int, name: str, cop: float, heat_power_kw: float
+        self, site_id: int, name: str, cop: float, heat_power_kw: float, in_heated_space: bool
     ) -> WaterHeaterDevice:
         """Create a new water heater device."""
-        device = WaterHeaterDevice(site_id=site_id, name=name, cop=cop, heat_power_kw=heat_power_kw)
+        device = WaterHeaterDevice(
+            site_id=site_id,
+            name=name,
+            cop=cop,
+            heat_power_kw=heat_power_kw,
+            in_heated_space=in_heated_space,
+        )
         self.db.add(device)
         await self.db.flush()
         return device

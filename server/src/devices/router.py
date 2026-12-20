@@ -198,6 +198,7 @@ async def create_water_heater_device(
         name=payload.name,
         cop=payload.cop,
         heat_power_kw=payload.heat_power_kw,
+        in_heated_space=payload.in_heated_space,
     )
 
 
@@ -220,6 +221,7 @@ async def update_water_heater_device(
         name=payload.name,
         cop=payload.cop,
         heat_power_kw=payload.heat_power_kw,
+        in_heated_space=payload.in_heated_space,
     )
 
 

@@ -10,7 +10,7 @@ from src.appliances.lighting import generate_lighting_forecast, lighting_runs_in
 from src.appliances.models import Appliance
 from src.appliances.repository import ApplianceRepository
 from src.appliances.schemas import ApplianceCreate, ApplianceUpdate
-from src.appliances.water_heater import generate_water_heater_forecast
+from src.appliances.water_heater import generate_water_heater_forecast, heat_from_house_kw
 from src.core.timerange import STEP_FREQ, STEP_HOURS
 from src.core.timeseries import upsert
 from src.devices.repository import DeviceRepository
@@ -174,6 +174,14 @@ class ApplianceService:
             index=pd.DatetimeIndex([time for time, _ in rows], tz=UTC),
             dtype=float,
         )
+        # A water heater in a heated room cools the house, and the heating
+        # replaces what it took.
+        water_heater = await self.device_repo.get_first_water_heater_for_site(site.id)
+        extra_heat_kw = (
+            heat_from_house_kw(site.occupants, water_heater.cop)
+            if water_heater is not None and water_heater.in_heated_space
+            else 0.0
+        )
         return generate_heat_pump_forecast(
             temperatures,
             times,
@@ -182,6 +190,7 @@ class ApplianceService:
             design_outdoor_temp_c=site.design_outdoor_temp_c,
             cops=(device.cop_at_minus_7c, device.cop_at_2c, device.cop_at_7c, device.cop_at_12c),
             max_heat_power_kw=device.max_heat_power_kw,
+            extra_heat_kw=extra_heat_kw,
         )
 
     async def _water_heater_forecast(self, site: Site, times: pd.DatetimeIndex) -> pd.Series:
