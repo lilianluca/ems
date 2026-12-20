@@ -147,6 +147,7 @@ tečou systémem.
 | Náhodná spotřeba                 | [nahodna-spotreba.md](vypocty/nahodna-spotreba.md) | [simulation/unplanned_load.py](../server/src/simulation/unplanned_load.py)         |
 | Bilance a úspory                 | [uspory.md](vypocty/uspory.md)                     | [savings/balance.py](../server/src/savings/balance.py)                             |
 | Zdraví baterie                   | [zdravi-baterie.md](vypocty/zdravi-baterie.md)     | [devices/battery_health.py](../server/src/devices/battery_health.py)               |
+| Přehled ztrát přeměny            | [ztraty.md](vypocty/ztraty.md)                     | [simulation/pv_model.py](../server/src/simulation/pv_model.py)                     |
 
 Plán optimalizací zatím napsaný není a obsahuje jen poznámku TODO. U něj platí
 kód a jeho komentáře.

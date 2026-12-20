@@ -78,8 +78,8 @@ spotových cen od 10. 7. 2026**, takže všechno níž jde udělat bez jediného
       [zdravi-baterie.md](../vypocty/zdravi-baterie.md#stárnutí-časem).
 - [x] Bojler s tepelným čerpadlem: odebrat teplotu z domu (malé číslo) – viz
       [ohrev-vody.md](../vypocty/ohrev-vody.md), krok 5.
-- [ ] Ztráty přeměny energie (FVE) – upřesněno: v modelu už jsou (ztráty na
-      straně panelů, střídač, účinnost baterie), jen je ukázat uživateli na
-      frontendu.
+- [x] Ztráty přeměny energie (FVE) – upřesněno: v modelu už jsou (ztráty na
+      straně panelů, střídač, účinnost baterie). Stačí je sepsat, viz
+      [ztraty.md](../vypocty/ztraty.md).
 - [ ] Sepsat všechny situace, které mohou nastat (sníh - FVE nefunguje) –
       upřesněno: stačí popsat, modelovat se nemusí.

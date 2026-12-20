@@ -37,6 +37,7 @@ systémem.
 | [Náhodná spotřeba](vypocty/nahodna-spotreba.md)       | Co když domácnost spotřebuje něco, s čím predikce nepočítala?     |
 | [Bilance a úspory](vypocty/uspory.md)                 | Kolik baterie ušetřila?                                           |
 | [Zdraví baterie](vypocty/zdravi-baterie.md)           | Kolik kapacity baterii zbývá?                                     |
+| [Ztráty přeměny energie](vypocty/ztraty.md)           | Se kterými ztrátami model počítá?                                 |
 
 ## Provoz
 
