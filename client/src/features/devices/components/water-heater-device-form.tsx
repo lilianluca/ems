@@ -8,8 +8,16 @@ import { toast } from 'sonner';
 import { translateError } from '@/api/errors';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { numberFromInput, toInputValue } from '@/lib/form';
 import type { ValidationKey } from '@/lib/i18n/keys';
 
@@ -35,8 +43,13 @@ export function WaterHeaterDeviceForm({ siteId, device }: WaterHeaterDeviceFormP
   const { control, handleSubmit, setError, formState } = useForm<WaterHeaterDeviceFormValues>({
     resolver: zodResolver(waterHeaterDeviceSchema),
     defaultValues: device
-      ? { name: device.name, cop: device.cop, heatPowerKw: device.heatPowerKw }
-      : { name: '', cop: undefined, heatPowerKw: undefined },
+      ? {
+          name: device.name,
+          cop: device.cop,
+          heatPowerKw: device.heatPowerKw,
+          inHeatedSpace: device.inHeatedSpace,
+        }
+      : { name: '', cop: undefined, heatPowerKw: undefined, inHeatedSpace: false },
   });
 
   const onSubmit = (values: WaterHeaterDeviceFormValues) => {
@@ -130,6 +143,28 @@ export function WaterHeaterDeviceForm({ siteId, device }: WaterHeaterDeviceFormP
                 t('devices.hint_water_heater_heat_power'),
               )}
             </div>
+
+            <Controller
+              control={control}
+              name="inHeatedSpace"
+              render={({ field }) => (
+                <Field orientation="horizontal">
+                  <Switch
+                    id="inHeatedSpace"
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                  <FieldContent>
+                    <FieldLabel htmlFor="inHeatedSpace">
+                      {t('devices.water_heater_in_heated_space')}
+                    </FieldLabel>
+                    <FieldDescription>
+                      {t('devices.hint_water_heater_in_heated_space')}
+                    </FieldDescription>
+                  </FieldContent>
+                </Field>
+              )}
+            />
 
             {formState.errors.root && (
               <p role="alert" className="text-sm text-destructive">

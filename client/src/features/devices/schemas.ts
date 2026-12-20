@@ -81,6 +81,7 @@ export const waterHeaterDeviceSchema = z.object({
   name: z.string().trim().min(1, vk('validation.device_name_required')).max(255),
   cop: copSchema,
   heatPowerKw: z.number(vk('validation.power_positive')).positive(vk('validation.power_positive')),
+  inHeatedSpace: z.boolean(),
 });
 
 export type WaterHeaterDeviceFormValues = z.infer<typeof waterHeaterDeviceSchema>;

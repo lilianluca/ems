@@ -36,12 +36,17 @@ def generate_heat_pump_forecast(
     design_outdoor_temp_c: float,
     cops: tuple[float, float, float, float],
     max_heat_power_kw: float,
+    extra_heat_kw: float = 0.0,
 ) -> pd.Series:
     """Generate expected heat pump electricity use [kW] for the given step starts.
 
     The weather forecast ends before the 48 hours of the load forecast do, so a
     step past its end takes the last known temperature. With none, there is no
     telling how much it heats and the step stays at zero.
+
+    `extra_heat_kw` is heat something else takes from the house, such as a
+    water heater standing in a heated room. It adds to the demand only while the
+    house is heated; outside the heating season nobody misses it.
     """
     if heat_loss_kw <= 0 or outdoor_temp_c.empty or times.empty:
         return pd.Series(0.0, index=times, name="heat_pump_kw")
@@ -50,6 +55,8 @@ def generate_heat_pump_forecast(
     temps = outdoor_temp_c.reindex(combined).ffill().reindex(times).to_numpy(dtype=float)
 
     loss_per_kelvin = heat_loss_per_kelvin_kw(heat_loss_kw, indoor_temp_c, design_outdoor_temp_c)
-    heat_kw = np.minimum(heat_demand_kw(temps, loss_per_kelvin), max_heat_power_kw)
+    extra_kw = np.where(temps < BALANCE_TEMPERATURE_C, extra_heat_kw, 0.0)
+    demand_kw = heat_demand_kw(temps, loss_per_kelvin) + extra_kw
+    heat_kw = np.minimum(demand_kw, max_heat_power_kw)
     electricity_kw = heat_kw / cop_at(temps, cops)
     return pd.Series(np.nan_to_num(electricity_kw), index=times, name="heat_pump_kw")

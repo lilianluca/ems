@@ -286,13 +286,22 @@ class DeviceService:
         return device
 
     async def create_water_heater_device(
-        self, site_id: int, name: str, cop: float, heat_power_kw: float
+        self,
+        site_id: int,
+        name: str,
+        cop: float,
+        heat_power_kw: float,
+        in_heated_space: bool,
     ) -> WaterHeaterDevice:
         """Create a new water heater device and count it in the load forecast straight away."""
         logger.info(f"Creating water heater device '{name}' for site with ID {site_id}.")
         await self._ensure_site_exists(site_id)
         device = await self.device_repo.create_water_heater_device(
-            site_id=site_id, name=name, cop=cop, heat_power_kw=heat_power_kw
+            site_id=site_id,
+            name=name,
+            cop=cop,
+            heat_power_kw=heat_power_kw,
+            in_heated_space=in_heated_space,
         )
         await self.db.commit()
         await ApplianceService(self.db).generate_and_store_forecast(site_id)
@@ -308,6 +317,7 @@ class DeviceService:
         name: str | None,
         cop: float | None,
         heat_power_kw: float | None,
+        in_heated_space: bool | None,
     ) -> WaterHeaterDevice:
         """Update a water heater device and rebuild the load forecast it feeds."""
         logger.info(f"Updating water heater device with ID {device_id}.")
@@ -326,6 +336,8 @@ class DeviceService:
             device.cop = cop
         if heat_power_kw is not None:
             device.heat_power_kw = heat_power_kw
+        if in_heated_space is not None:
+            device.in_heated_space = in_heated_space
 
         await self.db.commit()
         await self.db.refresh(device)

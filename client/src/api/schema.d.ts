@@ -1690,6 +1690,11 @@ export interface components {
             cop: number;
             /** Heatpowerkw */
             heatPowerKw: number;
+            /**
+             * Inheatedspace
+             * @default false
+             */
+            inHeatedSpace: boolean;
         };
         /**
          * WaterHeaterDeviceRead
@@ -1711,6 +1716,8 @@ export interface components {
             cop: number;
             /** Heatpowerkw */
             heatPowerKw: number;
+            /** Inheatedspace */
+            inHeatedSpace: boolean;
             /**
              * Createdat
              * Format: date-time
@@ -1728,6 +1735,8 @@ export interface components {
             cop?: number | null;
             /** Heatpowerkw */
             heatPowerKw?: number | null;
+            /** Inheatedspace */
+            inHeatedSpace?: boolean | null;
         };
     };
     responses: never;

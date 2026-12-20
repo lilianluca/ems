@@ -76,6 +76,15 @@ $$
 Q_\text{potřeba} = H \times \max(0,\ 15^\circ\text{C} - T_\text{venku})
 $$
 
+Stojí-li v domě [bojler s tepelným čerpadlem](ohrev-vody.md), který bere teplo
+ze vzduchu ve vytápěném prostoru, přičte se v čtvrthodinách pod 15 °C ještě
+teplo, které bojler z domu vezme. Jak se počítá, popisuje
+[ohřev vody, krok 5](ohrev-vody.md#5-kolik-tepla-bojler-vezme-z-domu).
+
+$$
+Q_\text{potřeba} = H \times \max(0,\ 15^\circ\text{C} - T_\text{venku}) + P_\text{z domu}
+$$
+
 Teplo, které čerpadlo dodá, je omezené jeho maximálním výkonem:
 
 $$
@@ -162,6 +171,9 @@ Domácnost z [příkladu u predikce spotřeby](spotreba.md#příklad-domácnost-
 spotřebuje za den 8,56 kWh. V běžný zimní den tedy čerpadlo její spotřebu zhruba
 zdvojnásobí a v silném mrazu víc než ztrojnásobí.
 
+Tabulky počítají s domem bez bojleru ve vytápěném prostoru. Jak se spotřeba
+změní s ním, ukazuje [příklad u ohřevu vody](ohrev-vody.md#bojler-ve-vytápěném-prostoru).
+
 ## Kde v kódu
 
 | Co                        | Kde                                                                                                                     |
@@ -169,6 +181,7 @@ zdvojnásobí a v silném mrazu víc než ztrojnásobí.
 | Spotřeba po čtvrthodinách | `generate_heat_pump_forecast` v [appliances/heat_pump.py](../../server/src/appliances/heat_pump.py)                     |
 | Ztráta na stupeň          | `heat_loss_per_kelvin_kw` tamtéž                                                                                        |
 | Potřeba tepla             | `heat_demand_kw`, `BALANCE_TEMPERATURE_C` tamtéž                                                                        |
+| Teplo bojleru z domu      | parametr `extra_heat_kw` funkce `generate_heat_pump_forecast` tamtéž                                                    |
 | COP podle teploty         | `cop_at`, `COP_TEMPERATURES_C` tamtéž                                                                                   |
 | Přičtení ke spotřebě      | `ApplianceService.generate_and_store_forecast` v [appliances/service.py](../../server/src/appliances/service.py)        |
 | Parametry čerpadla        | `HeatPumpDevice` v [devices/models.py](../../server/src/devices/models.py)                                              |

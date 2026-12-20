@@ -63,3 +63,21 @@ spotových cen od 10. 7. 2026**, takže všechno níž jde udělat bez jediného
 - [x] Tepelné čerpadlo pro ohřev vody (bojler s TČ), predikce spotřeby
 - [x] Zahrnovat do predikce - topení v krbu (přepínač místo čerpadla)
 - [ ] Studovat více jak funguje pod kapotou pvlib
+- [ ] Doplnit: vytápění domu předem
+- [ ] Vývojový diagram (až při psaní textu)
+- [ ] Tepelná kapacita domu (na týden dopředu): progress bar, vytápět dopředu, krb
+      – upřesněno: dům jako tepelná baterie. Progress bar ukazuje, jak je dům
+      „nabitý“ teplem mezi minimální a maximální povolenou teplotou, stejně jako
+      stav nabití baterie. Horizont **2 dny** místo týdne, protože předpověď
+      počasí a ceny máme jen na dnešek a zítřek. Společně s bodem „vytápění domu
+      předem“.
+- [ ] Baterie - stárnutí (stárnutí soláru) – upřesněno: obojí, **stárnutí
+      panelů** (úbytek výkonu podle stáří pole) i **stárnutí baterie časem**
+      (k dnešnímu stárnutí z cyklů).
+- [x] Bojler s tepelným čerpadlem: odebrat teplotu z domu (malé číslo) – viz
+      [ohrev-vody.md](../vypocty/ohrev-vody.md), krok 5.
+- [ ] Ztráty přeměny energie (FVE) – upřesněno: v modelu už jsou (ztráty na
+      straně panelů, střídač, účinnost baterie), jen je ukázat uživateli na
+      frontendu.
+- [ ] Sepsat všechny situace, které mohou nastat (sníh - FVE nefunguje) –
+      upřesněno: stačí popsat, modelovat se nemusí.

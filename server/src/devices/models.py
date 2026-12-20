@@ -1,6 +1,16 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, Float, ForeignKey, Integer, String
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    false,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -118,6 +128,11 @@ class WaterHeaterDevice(Device):
     cop: Mapped[float] = mapped_column(Float, nullable=False)
     # Heat its heat pump delivers while it runs.
     heat_power_kw: Mapped[float] = mapped_column(Float, nullable=False)
+    # Takes its heat from air the heat pump heats, which the heating then has
+    # to replace. Off for a heater in a cellar or garage.
+    in_heated_space: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
 
     __mapper_args__ = {  # noqa: RUF012
         "polymorphic_identity": DeviceType.WATER_HEATER,

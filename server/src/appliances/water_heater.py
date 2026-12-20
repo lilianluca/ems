@@ -66,6 +66,19 @@ def heat_drawn_kwh(times: pd.DatetimeIndex, occupants: int, step: pd.Timedelta) 
     return np.array([by_slot.get((ts.hour, ts.minute), 0.0) * scale for ts in local], dtype=float)
 
 
+def heat_from_house_kw(occupants: int, cop: float) -> float:
+    """Heat the heater takes from the air around it, spread evenly over the day [kW].
+
+    Electricity supplies 1/COP of the heat in the water; the heat pump takes the
+    rest from the room. It takes it in bursts after each draw, but the house
+    cools slowly and the heating makes up for it over hours, so the day's total
+    is spread over all of it.
+    """
+    if occupants <= 0:
+        return 0.0
+    return daily_heat_kwh(occupants) * (1 - 1 / cop) / 24
+
+
 def generate_water_heater_forecast(
     times: pd.DatetimeIndex,
     occupants: int,
