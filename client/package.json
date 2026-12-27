@@ -29,7 +29,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.0",
     "@tanstack/react-router": "^1.170.45",
-    "@tanstack/react-table": "^9.3.1",
+    "@tanstack/react-table": "^9.3.7",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "i18next": "^27.2.10",
